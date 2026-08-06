@@ -390,7 +390,8 @@ export default function Home() {
         ocrHint = "ocr-required";
       }
 
-      const chunks = text ? await chunkDocument(file, text) : [];
+      const canIndex = ocrHint === "native" && Boolean(text.trim());
+      const chunks = canIndex ? await chunkDocument(file, text) : [];
       const withIds = chunks.map((chunk) => ({
         ...chunk,
         id: `${selectedMatter.id}-${nanoid()}`,
@@ -402,7 +403,7 @@ export default function Home() {
         mimeType: file.type || "text/plain",
         byteSize: file.size,
         sha256: await sha256Hex(file.name + file.size + file.lastModified),
-        status: chunks.length > 0 ? "indexed" : "failed",
+        status: canIndex && chunks.length > 0 ? "indexed" : "failed",
         uploadedAt: startedAt,
         processedAt: now(),
         ocrHint,
